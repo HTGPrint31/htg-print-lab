@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTG Print Lab — DTF Printing</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #08060f;
+    --deep: #0e0b1a;
+    --surface: #141020;
+    --card: #1a1530;
+    --card-alt: #120f1e;
+    --white: #f0eeff;
+    --off-white: #1a1530;
+    --light-gray: #120f1e;
+    --mid-gray: rgba(188,0,255,0.15);
+    --text: #f0eeff;
+    --muted: #9b93bb;
+    --red: #e8002d;
+    --yellow: #ffcc00;
+    --blue: #0057ff;
+    --neon-pink: #ff2d9b;
+    --neon-purple: #bc00ff;
+    --neon-green: #00ff85;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(14,11,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(188,0,255,0.3);
+    box-shadow: 0 2px 32px rgba(188,0,255,0.1);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--red); }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: rgba(240,238,255,0.55);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--neon-green); text-shadow: 0 0 10px rgba(0,255,133,0.5); }
+
+  .nav-cta {
+    background: var(--neon-purple);
+    color: var(--white) !important;
+    padding: 10px 24px;
+    border-radius: 2px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: #9900d4 !important; color: var(--white) !important; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 140px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #hero { background: var(--deep); }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 50% 60% at 85% 35%, rgba(188,0,255,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 70% 80%, rgba(255,45,155,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse 35% 40% at 5% 70%, rgba(0,255,133,0.08) 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(188,0,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(188,0,255,0.07) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; max-width: 780px; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,45,155,0.08);
+    border: 1px solid rgba(255,45,155,0.35);
+    border-radius: 2px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-pink);
+    margin-bottom: 28px;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--neon-pink);
+    animation: pulse 2s infinite;
+    box-shadow: 0 0 8px var(--neon-pink);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 10vw, 130px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+  }
+
+  h1 em { color: var(--red); font-style: normal; }
+
+  .hero-sub {
+    font-size: 18px;
+    color: rgba(240,238,255,0.55);
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 44px;
+  }
+
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+    color: var(--white);
+    padding: 16px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none; border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.2s, transform 0.15s;
+    box-shadow: 0 4px 20px rgba(188,0,255,0.35);
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    padding: 16px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,45,155,0.4);
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 16px rgba(255,45,155,0.25); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 48px;
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(188,0,255,0.2);
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+  }
+
+  .stat-num.pink  { color: var(--neon-pink);   text-shadow: 0 0 16px rgba(255,45,155,0.4); }
+  .stat-num.purple { color: var(--neon-purple); text-shadow: 0 0 16px rgba(188,0,255,0.4); }
+  .stat-num.green  { color: var(--neon-green);  text-shadow: 0 0 16px rgba(0,255,133,0.4); }
+
+  .stat-label {
+    font-size: 12px;
+    color: rgba(240,238,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-strip {
+    background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--red), var(--neon-pink), var(--neon-purple));
+    background-size: 300% 100%;
+    animation: gradientShift 6s ease infinite;
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .marquee-inner {
+    display: inline-block;
+    animation: marquee 18s linear infinite;
+  }
+
+  .marquee-inner span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--white);
+    padding: 0 32px;
+  }
+
+  .marquee-inner span::after {
+    content: '★';
+    color: var(--neon-green);
+    text-shadow: 0 0 10px var(--neon-green);
+    margin-left: 32px;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 100px 48px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--neon-pink);
+    text-shadow: 0 0 10px rgba(255,45,155,0.5);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 6vw, 76px);
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: var(--white);
+  }
+
+  /* ── WHY ── */
+  #why { background: var(--surface); }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2px;
+    margin-top: 64px;
+  }
+
+  .why-card {
+    background: var(--card);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+    border: 1px solid rgba(188,0,255,0.1);
+  }
+
+  .why-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(188,0,255,0.15); }
+
+  .why-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    height: 3px; width: 0;
+    background: var(--yellow);
+    transition: width 0.4s;
+  }
+  .why-card:hover::before { width: 100%; }
+  .why-card:nth-child(1)::before { background: var(--neon-green); }
+  .why-card:nth-child(2)::before { background: var(--neon-pink); }
+  .why-card:nth-child(3)::before { background: var(--neon-purple); }
+  .why-card:nth-child(4)::before { background: var(--neon-green); }
+
+  .why-icon {
+    font-size: 36px;
+    margin-bottom: 20px;
+  }
+
+  .why-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+
+  .why-desc {
+    font-size: 14px;
+    color: rgba(240,238,255,0.5);
+    line-height: 1.7;
+  }
+
+  #why .section-label { color: var(--neon-green); text-shadow: 0 0 12px rgba(0,255,133,0.5); }
+  #why h2 { color: #fff; }
+
+  /* ── GANG SHEET ── */
+  #gangsheet { background: var(--deep); }
+
+  .gs-visual {
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(188,0,255,0.2);
+    border-radius: 4px;
+    padding: 40px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 40px rgba(188,0,255,0.05);
+  }
+
+  .gs-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  .sheet-box {
+    border: 2px solid var(--neon-purple);
+    border-radius: 3px;
+    padding: 20px;
+    aspect-ratio: 0.58;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(188,0,255,0.04);
+    position: relative;
+    box-shadow: 0 0 24px rgba(188,0,255,0.15), inset 0 0 24px rgba(188,0,255,0.04);
+  }
+
+  .sheet-label-top, .sheet-label-side {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--neon-purple);
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(188,0,255,0.6);
+  }
+
+  .sheet-label-side {
+    position: absolute;
+    right: -48px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    white-space: nowrap;
+  }
+
+  .sheet-inner-pattern {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+    padding: 12px 0;
+  }
+
+  .sheet-dot {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: rgba(0,255,133,0.15);
+    border: 1px solid rgba(0,255,133,0.4);
+  }
+
+  .gs-info { }
+
+  .gs-spec-list {
+    list-style: none;
+    margin: 32px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .gs-spec-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: var(--card);
+    border-left: 3px solid var(--neon-pink);
+    font-size: 14px;
+    color: var(--text);
+    border: 1px solid rgba(255,45,155,0.15);
+    border-left: 3px solid var(--neon-pink);
+  }
+
+  .gs-spec-list li strong {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--neon-pink);
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(255,45,155,0.4);
+  }
+
+  .gs-note {
+    font-size: 13px;
+    color: rgba(240,238,255,0.5);
+    line-height: 1.6;
+    padding: 16px;
+    border: 1px dashed rgba(188,0,255,0.25);
+    border-radius: 2px;
+    background: rgba(188,0,255,0.04);
+  }
+
+  .sheet-diagram {
+    width: 100%;
+    max-width: 340px;
+    position: relative;
+  }
+
+  /* ── HOW IT WORKS ── */
+  #howitworks { background: var(--surface); }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+    margin-top: 64px;
+  }
+
+  .step {
+    background: var(--card-alt);
+    padding: 40px 28px;
+    position: relative;
+    border: 1px solid rgba(0,255,133,0.08);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .step:hover { border-color: rgba(0,255,133,0.25); box-shadow: 0 0 24px rgba(0,255,133,0.08); }
+
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: rgba(188,0,255,0.15);
+    line-height: 1;
+    position: absolute;
+    top: 16px; right: 20px;
+  }
+
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    margin: 48px 0 12px;
+    color: var(--white);
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: rgba(240,238,255,0.5);
+    line-height: 1.7;
+  }
+
+  /* ── ORDER SECTION ── */
+  #order { background: var(--deep); }
+
+  .order-wrapper {
+    max-width: 720px;
+    margin: 60px auto 0;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,238,255,0.45);
+  }
+
+  input, select, textarea {
+    background: var(--card);
+    border: 1.5px solid rgba(188,0,255,0.2);
+    border-radius: 2px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input::placeholder, textarea::placeholder { color: rgba(240,238,255,0.2); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 0 3px rgba(0,255,133,0.12);
+  }
+
+  select option { background: var(--card); color: var(--white); }
+
+  textarea { resize: vertical; min-height: 120px; }
+
+  .form-submit {
+    margin-top: 28px;
+    text-align: center;
+  }
+
+  .form-submit .btn-primary {
+    width: 100%;
+    padding: 18px;
+    font-size: 15px;
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+    border: none;
+  }
+
+  .form-submit .btn-primary:hover {
+    background: linear-gradient(135deg, #9900d4, #d4006b);
+    transform: translateY(-2px);
+  }
+
+  .form-note {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(240,238,255,0.35);
+    margin-top: 14px;
+  }
+
+  .form-note a { color: var(--neon-pink); text-decoration: none; }
+
+  /* success message */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 48px 32px;
+    background: rgba(0,255,133,0.05);
+    border: 1px solid rgba(0,255,133,0.25);
+    border-radius: 4px;
+    margin-top: 32px;
+  }
+
+  .success-msg .tick {
+    font-size: 52px;
+    margin-bottom: 16px;
+  }
+
+  .success-msg h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--neon-green);
+    text-shadow: 0 0 16px rgba(0,255,133,0.5);
+    margin-bottom: 10px;
+  }
+
+  .success-msg p {
+    font-size: 15px;
+    color: #555;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    border-top: 3px solid var(--neon-pink);
+    box-shadow: 0 -4px 24px rgba(255,45,155,0.2);
+    padding: 60px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+  }
+
+  .footer-brand .nav-logo { font-size: 32px; display: block; margin-bottom: 14px; color: #fff; }
+
+  .footer-brand p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.7;
+    max-width: 260px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul li { font-size: 13px; color: rgba(255,255,255,0.45); }
+  .footer-col ul li span { color: var(--neon-green); font-weight: 600; text-shadow: 0 0 8px rgba(0,255,133,0.4); }
+
+  .footer-bottom {
+    background: #000;
+    padding: 20px 48px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  #order .section-label { color: var(--neon-purple); text-shadow: 0 0 12px rgba(188,0,255,0.5); }
+  #order h2 { color: var(--white); }
+  #order > p { color: rgba(240,238,255,0.5); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    section { padding: 72px 24px; }
+    #hero { padding: 120px 24px 72px; }
+    .hero-stats { gap: 28px; flex-wrap: wrap; }
+    .gs-layout { grid-template-columns: 1fr; gap: 48px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    footer { grid-template-columns: 1fr; padding: 48px 24px; }
+    .footer-bottom { padding: 16px 24px; }
+    .sheet-label-side { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">HTG <span>Print</span> Lab</a>
+  <ul class="nav-links">
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#gangsheet">Gang Sheets</a></li>
+    <li><a href="#howitworks">How It Works</a></li>
+    <li><a href="#order" class="nav-cta">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Local DTF Printing · Pickup Available</div>
+    <h1>PRINT<br><em>BOLD.</em><br>PRINT LOCAL.</h1>
+    <p class="hero-sub">
+      Professional Direct-to-Film printing. Crisp colours, precise detail,
+      fast turnaround. Your designs printed and ready for pickup — usually within 48 hours.
+    </p>
+    <div class="hero-actions">
+      <a href="#order" class="btn-primary">Place an Order</a>
+      <a href="#gangsheet" class="btn-outline">Gang Sheet Info</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num pink">48H</div>
+        <div class="stat-label">Turnaround</div>
+      </div>
+      <div>
+        <div class="stat-num purple">DTF</div>
+        <div class="stat-label">Printing Method</div>
+      </div>
+      <div>
+        <div class="stat-num green">LOCAL</div>
+        <div class="stat-label">Pickup Available</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>DTF PRINTING</span>
+    <span>FAST TURNAROUND</span>
+    <span>LOCAL PICKUP</span>
+    <span>GANG SHEETS</span>
+    <span>BOLD COLOURS</span>
+    <span>48 HOUR READY</span>
+    <span>HTG PRINT LAB</span>
+    <span>DTF PRINTING</span>
+    <span>FAST TURNAROUND</span>
+    <span>LOCAL PICKUP</span>
+    <span>GANG SHEETS</span>
+    <span>BOLD COLOURS</span>
+    <span>48 HOUR READY</span>
+    <span>HTG PRINT LAB</span>
+  </div>
+</div>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-label">Why HTG Print Lab</div>
+  <h2>DTF DONE RIGHT</h2>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">⚡</div>
+      <div class="why-title">48-Hour Turnaround</div>
+      <p class="why-desc">We move fast. Most orders are printed, dried and ready for collection within 48 hours of receiving your artwork.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">📍</div>
+      <div class="why-title">Local Pickup</div>
+      <p class="why-desc">No waiting for couriers. Collect your prints directly — convenient, quick, and you can inspect them on the spot.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🎨</div>
+      <div class="why-title">Vibrant Colours</div>
+      <p class="why-desc">DTF technology delivers striking, full-colour prints with sharp edges and excellent wash durability on virtually any fabric.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">📐</div>
+      <div class="why-title">Gang Sheet Value</div>
+      <p class="why-desc">Pack multiple designs onto a single sheet and maximise every millimetre. Ideal for small runs and custom collections.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GANG SHEET -->
+<section id="gangsheet">
+  <div class="section-label">Gang Sheet Specification</div>
+  <h2>GANG SHEET<br>DIMENSIONS</h2>
+  <div class="gs-layout">
+    <div class="gs-visual">
+      <div class="sheet-diagram">
+        <div class="sheet-box">
+          <div class="sheet-label-top">580mm</div>
+          <div class="sheet-inner-pattern">
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+            <div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div><div class="sheet-dot"></div>
+          </div>
+          <div class="sheet-label-top" style="color: rgba(188,0,255,0.7); font-size:15px;">580mm</div>
+          <div class="sheet-label-side">3000mm MIN LENGTH</div>
+        </div>
+      </div>
+    </div>
+    <div class="gs-info">
+      <p style="color:rgba(240,238,255,0.55); font-size:15px; line-height:1.7; margin-bottom:24px;">
+        A gang sheet lets you fill one large print area with multiple designs — cutting costs and maximising efficiency. Pack logos, names, numbers and graphics side by side.
+      </p>
+      <ul class="gs-spec-list">
+        <li>Max Width <strong>580mm</strong></li>
+        <li>Min Length <strong>3000mm (3m)</strong></li>
+        <li>File Format <strong>PNG / PDF</strong></li>
+        <li>Resolution <strong>300 DPI</strong></li>
+        <li>Colour Mode <strong>CMYK / RGB</strong></li>
+      </ul>
+      <div class="gs-note">
+        💡 <strong>Pro Tip:</strong> Supply your artwork at 300 DPI with a transparent background for the cleanest results. We accept PNG files with transparency.
+      </div>
+      <a href="#order" class="btn-primary" style="margin-top:28px; display:inline-block;">Order a Gang Sheet</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="howitworks">
+  <div class="section-label">The Process</div>
+  <h2>HOW IT WORKS</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Send Your Artwork</div>
+      <p class="step-desc">Submit your order below with your design files. PNG with transparent background at 300 DPI is ideal.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">We Review & Confirm</div>
+      <p class="step-desc">Our team checks your files and sends a confirmation with pricing and estimated ready time — usually within the hour.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">We Print</div>
+      <p class="step-desc">Your designs are printed using professional DTF equipment for sharp, vibrant, long-lasting results.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Pickup Ready</div>
+      <p class="step-desc">We'll contact you when your order is ready. Come in, collect, and apply your transfers — job done.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER FORM -->
+<section id="order">
+  <div class="section-label">Get Started</div>
+  <h2>PLACE YOUR ORDER</h2>
+  <p style="color:rgba(245,245,240,0.5); font-size:15px; max-width:520px;">
+    Fill out the form below and we'll get back to you promptly with a quote and confirmation. Your details are sent directly to our team.
+  </p>
+
+  <div class="order-wrapper">
+    <form id="orderForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="Jane Smith" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="jane@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" placeholder="+61 4XX XXX XXX">
+        </div>
+        <div class="form-group">
+          <label for="ordertype">Order Type</label>
+          <select id="ordertype" name="ordertype" required>
+            <option value="" disabled selected>Select type...</option>
+            <option value="gang-sheet">Gang Sheet (580mm wide × 3m+ length)</option>
+            <option value="custom-size">Custom Size</option>
+            <option value="multiple-sheets">Multiple Sheets</option>
+            <option value="other">Other / Not Sure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="quantity">Quantity (Sheets)</label>
+          <input type="number" id="quantity" name="quantity" placeholder="1" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="dimensions">Custom Dimensions (if applicable)</label>
+          <input type="text" id="dimensions" name="dimensions" placeholder="e.g. 300mm × 200mm">
+        </div>
+        <div class="form-group full">
+          <label for="fileinfo">Artwork / File Info</label>
+          <input type="text" id="fileinfo" name="fileinfo" placeholder="Describe your files or how you'll send them (e.g. Google Drive, WeTransfer, email attachment)">
+        </div>
+        <div class="form-group full">
+          <label for="notes">Additional Notes</label>
+          <textarea id="notes" name="notes" placeholder="Special requirements, preferred pickup time, questions..."></textarea>
+        </div>
+      </div>
+      <div class="form-submit">
+        <button type="submit" class="btn-primary">Submit Order Request ➔</button>
+        <p class="form-note">
+          Your request will be sent to <a href="mailto:admin@htggroup.net">admin@htggroup.net</a> — we'll confirm within business hours.
+        </p>
+      </div>
+    </form>
+
+    <div class="success-msg" id="successMsg">
+      <div class="tick">✅</div>
+      <h3>Order Sent!</h3>
+      <p>Thanks for your enquiry. Our team at HTG Print Lab will be in touch shortly to confirm your order and pricing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo">HTG <span style="color:var(--red)">Print</span> Lab</a>
+    <p>Local DTF printing specialists. Bold colours, fast turnaround, local pickup available.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Order Info</h4>
+    <ul>
+      <li>Turnaround: <span>~48 Hours</span></li>
+      <li>Pickup: <span>Available</span></li>
+      <li>Gang Sheet: <span>580mm × 3m min</span></li>
+      <li>File: <span>PNG 300DPI</span></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Contact</h4>
+    <ul>
+      <li>Email: <span><a href="mailto:admin@htggroup.net" style="color:var(--yellow);text-decoration:none;">admin@htggroup.net</a></span></li>
+      <li>Orders: <span>Via form or email</span></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  © 2025 HTG Print Lab · HTG Group · All Rights Reserved
+</div>
+
+<script>
+  document.getElementById('orderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name     = document.getElementById('name').value;
+    const email    = document.getElementById('email').value;
+    const phone    = document.getElementById('phone').value;
+    const ordertype = document.getElementById('ordertype').value;
+    const quantity = document.getElementById('quantity').value;
+    const dims     = document.getElementById('dimensions').value;
+    const fileinfo = document.getElementById('fileinfo').value;
+    const notes    = document.getElementById('notes').value;
+
+    const subject = encodeURIComponent(`New DTF Order Request — ${name}`);
+    const body = encodeURIComponent(
+`HTG PRINT LAB — NEW ORDER REQUEST
+===================================
+Name:        ${name}
+Email:       ${email}
+Phone:       ${phone || 'Not provided'}
+
+ORDER DETAILS
+-------------
+Type:        ${ordertype}
+Quantity:    ${quantity} sheet(s)
+Dimensions:  ${dims || 'N/A'}
+Artwork:     ${fileinfo || 'Not specified'}
+
+NOTES
+-----
+${notes || 'None'}
+
+===================================
+Submitted via htgprintlab.com.au
+`
+    );
+
+    window.location.href = `mailto:admin@htggroup.net?subject=${subject}&body=${body}`;
+
+    setTimeout(() => {
+      document.getElementById('orderForm').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    }, 800);
+  });
+</script>
+</body>
+</html>
